@@ -2,13 +2,18 @@ const canvas = document.getElementById("drawCanvas");
 const ctx = canvas.getContext("2d");
 const toolButtons = document.querySelectorAll(".tool-button");
 const brushSizeButtons = document.querySelectorAll(".brush-size-button");
+const colorButtons = document.querySelectorAll(".color-button");
 
 ctx.imageSmoothingEnabled = false;
 
-const colors = {
-    paint: [20, 20, 20, 255],
-    erase: [255, 255, 255, 255],
-};
+const colors = [
+    [255, 255, 255, 255],
+    [20, 20, 20, 255],
+    [255, 0, 0, 255],
+    [0, 255, 0, 255],
+    [0, 0, 255, 255],
+    [255, 255, 0, 255],
+];
 
 const brush = {
     size: 1,
@@ -18,6 +23,7 @@ let imageData = ctx.createImageData(canvas.width, canvas.height);
 let isDrawing = false;
 let lastPoint = null;
 let activeTool = "paint";
+let activeColor = 1;
 
 function setActiveTool(tool, activeButton) {
     activeTool = tool;
@@ -33,6 +39,16 @@ function setBrushSize(size, activeButton) {
     brush.size = size;
 
     brushSizeButtons.forEach((button) => {
+        const isActive = button === activeButton;
+
+        button.classList.toggle("active", isActive);
+    });
+}
+
+function setColor(colorIndex, activeButton) {
+    activeColor = colorIndex;
+
+    colorButtons.forEach((button) => {
         const isActive = button === activeButton;
 
         button.classList.toggle("active", isActive);
@@ -64,7 +80,14 @@ function paintPixel(x, y) {
     }
 
     const index = (y * canvas.width + x) * 4;
-    const color = colors[activeTool];
+
+    let color;
+
+    if (activeTool === "erase") {
+        color = colors[0];
+    } else {
+         color = colors[activeColor];
+    }
 
     imageData.data[index] = color[0];
     imageData.data[index + 1] = color[1];
@@ -140,6 +163,12 @@ toolButtons.forEach((button) => {
 brushSizeButtons.forEach((button) => {
     button.addEventListener("click", () => {
         setBrushSize(Number(button.dataset.brushSize), button);
+    });
+});
+
+colorButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        setColor(Number(button.dataset.color), button);
     });
 });
 
