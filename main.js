@@ -1,17 +1,33 @@
 const canvas = document.getElementById("drawCanvas");
 const ctx = canvas.getContext("2d");
+const toolButtons = document.querySelectorAll(".tool-button");
 const brushSizeButtons = document.querySelectorAll(".brush-size-button");
 
 ctx.imageSmoothingEnabled = false;
 
+const colors = {
+    paint: [20, 20, 20, 255],
+    erase: [255, 255, 255, 255],
+};
+
 const brush = {
     size: 1,
-    color: [20, 20, 20, 255],
 };
 
 let imageData = ctx.createImageData(canvas.width, canvas.height);
 let isDrawing = false;
 let lastPoint = null;
+let activeTool = "paint";
+
+function setActiveTool(tool, activeButton) {
+    activeTool = tool;
+
+    toolButtons.forEach((button) => {
+        const isActive = button === activeButton;
+
+        button.classList.toggle("active", isActive);
+    });
+}
 
 function setBrushSize(size, activeButton) {
     brush.size = size;
@@ -20,7 +36,6 @@ function setBrushSize(size, activeButton) {
         const isActive = button === activeButton;
 
         button.classList.toggle("active", isActive);
-        button.setAttribute("aria-pressed", String(isActive));
     });
 }
 
@@ -49,11 +64,12 @@ function paintPixel(x, y) {
     }
 
     const index = (y * canvas.width + x) * 4;
+    const color = colors[activeTool];
 
-    imageData.data[index] = brush.color[0];
-    imageData.data[index + 1] = brush.color[1];
-    imageData.data[index + 2] = brush.color[2];
-    imageData.data[index + 3] = brush.color[3];
+    imageData.data[index] = color[0];
+    imageData.data[index + 1] = color[1];
+    imageData.data[index + 2] = color[2];
+    imageData.data[index + 3] = color[3];
 }
 
 function stampBrush(centerX, centerY) {
@@ -113,6 +129,12 @@ canvas.addEventListener("pointerup", () => {
 canvas.addEventListener("pointercancel", () => {
     isDrawing = false;
     lastPoint = null;
+});
+
+toolButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        setActiveTool(button.dataset.tool, button);
+    });
 });
 
 brushSizeButtons.forEach((button) => {

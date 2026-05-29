@@ -15,18 +15,42 @@ main {
 .brush-controls {
     display: flex;
     flex-direction: column;
+    gap: 0.75rem;
+}
+
+.brush-size-controls {
+    display: flex;
+    flex-direction: column;
     gap: 0.5rem;
 }
 
+.tool-toggle {
+    display: flex;
+}
+
+.tool-button,
 .brush-size-button {
     min-width: 3rem;
     padding: 0.45rem 0.6rem;
     border: 1px solid black;
-    border-radius: 4px;
     background: white;
     cursor: pointer;
 }
 
+.tool-button:first-child {
+    border-radius: 4px 0 0 4px;
+}
+
+.tool-button:last-child {
+    border-left: 0;
+    border-radius: 0 4px 4px 0;
+}
+
+.brush-size-button {
+    border-radius: 4px;
+}
+
+.tool-button.active,
 .brush-size-button.active {
     background: black;
     color: white;
