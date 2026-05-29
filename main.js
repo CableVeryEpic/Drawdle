@@ -1,4 +1,5 @@
 const canvas = document.getElementById("drawCanvas");
+const canvasContainer = document.querySelector(".canvas-container");
 const ctx = canvas.getContext("2d");
 const toolButtons = document.querySelectorAll(".tool-button");
 const brushSizeButtons = document.querySelectorAll(".brush-size-button");
@@ -24,6 +25,26 @@ let isDrawing = false;
 let lastPoint = null;
 let activeTool = "paint";
 let activeColor = 1;
+
+function resizeCanvasDisplay() {
+    const containerWidth = window.innerWidth * 0.45;
+    const isLandscape = canvas.width > canvas.height;
+    const containerHeight = window.innerHeight * (isLandscape ? 0.65 : 0.8);
+    const containerStyles = window.getComputedStyle(canvasContainer);
+    const horizontalPadding = parseFloat(containerStyles.paddingLeft) + parseFloat(containerStyles.paddingRight);
+    const verticalPadding = parseFloat(containerStyles.paddingTop) + parseFloat(containerStyles.paddingBottom);
+    const maxDisplayWidth = containerWidth - horizontalPadding;
+    const maxDisplayHeight = containerHeight - verticalPadding;
+    const scale = Math.max(1, Math.floor(Math.min(
+        maxDisplayWidth / canvas.width,
+        maxDisplayHeight / canvas.height,
+    )));
+
+    canvasContainer.style.width = `${containerWidth}px`;
+    canvasContainer.style.height = `${containerHeight}px`;
+    canvas.style.width = `${canvas.width * scale}px`;
+    canvas.style.height = `${canvas.height * scale}px`;
+}
 
 function setActiveTool(tool, activeButton) {
     activeTool = tool;
@@ -74,25 +95,38 @@ function getCanvasPoint(event) {
     return { x, y };
 }
 
+function getPixelIndex(x, y) {
+    return (y * canvas.width + x) * 4;
+}
+
+function getActivePaintColor() {
+    if (activeTool === "erase") {
+        return colors[0];
+    }
+
+    return colors[activeColor];
+}
+
+function colorsMatch(index, color) {
+    return imageData.data[index] === color[0]
+        && imageData.data[index + 1] === color[1]
+        && imageData.data[index + 2] === color[2]
+        && imageData.data[index + 3] === color[3];
+}
+
+function setPixelAtIndex(index, color) {
+    imageData.data[index] = color[0];
+    imageData.data[index + 1] = color[1];
+    imageData.data[index + 2] = color[2];
+    imageData.data[index + 3] = color[3];
+}
+
 function paintPixel(x, y) {
     if (x < 0 || x >= canvas.width || y < 0 || y >= canvas.height) {
         return;
     }
 
-    const index = (y * canvas.width + x) * 4;
-
-    let color;
-
-    if (activeTool === "erase") {
-        color = colors[0];
-    } else {
-         color = colors[activeColor];
-    }
-
-    imageData.data[index] = color[0];
-    imageData.data[index + 1] = color[1];
-    imageData.data[index + 2] = color[2];
-    imageData.data[index + 3] = color[3];
+    setPixelAtIndex(getPixelIndex(x, y), getActivePaintColor());
 }
 
 function stampBrush(centerX, centerY) {
@@ -123,12 +157,57 @@ function paintBetween(start, end) {
     }
 }
 
+function fillArea(startX, startY) {
+    const startIndex = getPixelIndex(startX, startY);
+    const targetColor = [
+        imageData.data[startIndex],
+        imageData.data[startIndex + 1],
+        imageData.data[startIndex + 2],
+        imageData.data[startIndex + 3],
+    ];
+    const fillColor = colors[activeColor];
+
+    if (colorsMatch(startIndex, fillColor)) {
+        return;
+    }
+
+    const stack = [{ x: startX, y: startY }];
+
+    while (stack.length > 0) {
+        const { x, y } = stack.pop();
+
+        if (x < 0 || x >= canvas.width || y < 0 || y >= canvas.height) {
+            continue;
+        }
+
+        const index = getPixelIndex(x, y);
+
+        if (!colorsMatch(index, targetColor)) {
+            continue;
+        }
+
+        setPixelAtIndex(index, fillColor);
+
+        stack.push({ x: x + 1, y });
+        stack.push({ x: x - 1, y });
+        stack.push({ x, y: y + 1 });
+        stack.push({ x, y: y - 1 });
+    }
+}
+
 canvas.addEventListener("pointerdown", (event) => {
-    isDrawing = true;
     lastPoint = getCanvasPoint(event);
 
     canvas.setPointerCapture(event.pointerId);
-    stampBrush(lastPoint.x, lastPoint.y);
+
+    if (activeTool === "fill") {
+        fillArea(lastPoint.x, lastPoint.y);
+        lastPoint = null;
+    } else {
+        isDrawing = true;
+        stampBrush(lastPoint.x, lastPoint.y);
+    }
+
     ctx.putImageData(imageData, 0, 0);
 });
 
@@ -172,4 +251,7 @@ colorButtons.forEach((button) => {
     });
 });
 
+window.addEventListener("resize", resizeCanvasDisplay);
+
 clearCanvas();
+resizeCanvasDisplay();

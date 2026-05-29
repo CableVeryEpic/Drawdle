@@ -15,6 +15,7 @@
             <div class="brush-controls">
                 <div class="tool-toggle">
                     <button class="tool-button active" type="button" data-tool="paint">Paint</button>
+                    <button class="tool-button" type="button" data-tool="fill">Fill</button>
                     <button class="tool-button" type="button" data-tool="erase">Erase</button>
                 </div>
                 <div class="brush-size-controls">
@@ -26,11 +27,14 @@
                     <button class="color-button active" type="button" data-color="1" style="background-color: #000000;"></button>
                     <button class="color-button" type="button" data-color="2" style="background-color: #ff0000;"></button>
                     <button class="color-button" type="button" data-color="3" style="background-color: #00ff00;"></button>
+                    <button class="color-button" type="button" data-color="0" style="background-color: #ffffff;"></button>
                     <button class="color-button" type="button" data-color="4" style="background-color: #0000ff;"></button>
                     <button class="color-button" type="button" data-color="5" style="background-color: #ffff00;"></button>
                 </div>
             </div>
-            <canvas id="drawCanvas" width="128" height="72"></canvas>
+            <div class="canvas-container">
+                <canvas id="drawCanvas" width="64" height="64"></canvas>
+            </div>
         </div>
     </main>
     <footer>

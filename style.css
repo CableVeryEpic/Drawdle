@@ -19,18 +19,15 @@ main {
 .brush-controls {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: center;
     gap: 0.75rem;
 }
 
+.tool-toggle,
 .brush-size-controls {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-}
-
-.tool-toggle {
-    display: flex;
+    min-width: 100%;
 }
 
 .tool-button,
@@ -42,17 +39,19 @@ main {
     cursor: pointer;
 }
 
-.tool-button:first-child {
-    border-radius: 4px 0 0 4px;
+.tool-button:first-child,
+.brush-size-button:first-child {
+    border-radius: 4px 4px 0 0;
 }
 
-.tool-button:last-child {
-    border-left: 0;
-    border-radius: 0 4px 4px 0;
+.tool-button:not(:first-child),
+.brush-size-button:not(:first-child) {
+    border-top: 0;
 }
 
-.brush-size-button {
-    border-radius: 4px;
+.tool-button:last-child,
+.brush-size-button:last-child {
+    border-radius: 0 0 4px 4px;
 }
 
 .tool-button.active,
@@ -72,7 +71,7 @@ main {
 .color-button {
     width: 1.5rem;
     height: 1.5rem;
-    border: 1px solid white;
+    border: 1px solid gray;
     border-radius: 4px;
     cursor: pointer;
 }
@@ -81,11 +80,17 @@ main {
     border: 1px solid black;
 }
 
+.canvas-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 1rem 0;
+    background: #eeeeee;
+    border-radius: 6px;
+}
+
 canvas {
-    border: 1px solid black;
-    border-radius: 4px;
-    width: calc(128px * 6);
-    height: auto;
     image-rendering: pixelated;
     touch-action: none;
     cursor: crosshair;
