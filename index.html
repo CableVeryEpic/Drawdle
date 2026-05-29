@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Drawdle</title>
+</head>
+<body>
+    <header>
+        <h1>Drawdle</h1>
+    </header>
+    <main>
+        <div class="drawing-area">
+            <div class="brush-controls" aria-label="Brush size">
+                <button class="brush-size-button active" type="button" data-brush-size="1" aria-pressed="true">1px</button>
+                <button class="brush-size-button" type="button" data-brush-size="3" aria-pressed="false">3px</button>
+                <button class="brush-size-button" type="button" data-brush-size="5" aria-pressed="false">5px</button>
+            </div>
+            <canvas id="drawCanvas" width="128" height="72"></canvas>
+        </div>
+    </main>
+    <footer>
+
+    </footer>
+</body>
+<script src="main.js"></script>
+</html>
