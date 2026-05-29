@@ -4,6 +4,7 @@ const ctx = canvas.getContext("2d");
 const toolButtons = document.querySelectorAll(".tool-button");
 const brushSizeButtons = document.querySelectorAll(".brush-size-button");
 const colorButtons = document.querySelectorAll(".color-button");
+const undoButton = document.querySelector(".undo-button");
 
 ctx.imageSmoothingEnabled = false;
 
@@ -25,6 +26,8 @@ let isDrawing = false;
 let lastPoint = null;
 let activeTool = "paint";
 let activeColor = 1;
+
+let history = [];
 
 function resizeCanvasDisplay() {
     const containerWidth = window.innerWidth * 0.45;
@@ -195,10 +198,29 @@ function fillArea(startX, startY) {
     }
 }
 
+function saveHistory() {
+    history.push(new ImageData(new Uint8ClampedArray(imageData.data), imageData.width, imageData.height));
+
+    if (history.length > 10) {
+        history.shift();
+    }
+}
+
+function undo() {
+    if (history.length === 0) {
+        return;
+    }
+
+    imageData = history.pop();
+    ctx.putImageData(imageData, 0, 0);
+}
+
 canvas.addEventListener("pointerdown", (event) => {
     lastPoint = getCanvasPoint(event);
 
     canvas.setPointerCapture(event.pointerId);
+
+    saveHistory();
 
     if (activeTool === "fill") {
         fillArea(lastPoint.x, lastPoint.y);
@@ -249,6 +271,10 @@ colorButtons.forEach((button) => {
     button.addEventListener("click", () => {
         setColor(Number(button.dataset.color), button);
     });
+});
+
+undoButton.addEventListener("click", () => {
+    undo();
 });
 
 window.addEventListener("resize", resizeCanvasDisplay);

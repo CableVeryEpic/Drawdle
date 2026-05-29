@@ -80,6 +80,23 @@ main {
     border: 1px solid black;
 }
 
+.undo-button {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid black;
+    background: white;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.undo-button:hover {
+    background: #f0f0f0;
+}
+
+.undo-button:active {
+    background: black;
+    color: white;
+}
+
 .canvas-container {
     display: flex;
     justify-content: center;
