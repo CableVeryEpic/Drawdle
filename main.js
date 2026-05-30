@@ -3,29 +3,22 @@ const canvasContainer = document.querySelector(".canvas-container");
 const ctx = canvas.getContext("2d");
 const toolButtons = document.querySelectorAll(".tool-button");
 const brushSizeButtons = document.querySelectorAll(".brush-size-button");
-const colorButtons = document.querySelectorAll(".color-button");
+const colorPickerContainer = document.querySelector(".color-picker");
 const undoButton = document.querySelector(".undo-button");
 
 ctx.imageSmoothingEnabled = false;
 
-const colors = [
-    [255, 255, 255, 255],
-    [20, 20, 20, 255],
-    [255, 0, 0, 255],
-    [0, 255, 0, 255],
-    [0, 0, 255, 255],
-    [255, 255, 0, 255],
-];
-
-const brush = {
-    size: 1,
-};
+const eraserColor = [255, 255, 255, 255];
+const colorButtons = [];
+let colors = {};
 
 let imageData = ctx.createImageData(canvas.width, canvas.height);
 let isDrawing = false;
 let lastPoint = null;
-let activeTool = "paint";
-let activeColor = 1;
+
+let activeTool;
+let activeColor;
+let brushSize;
 
 let history = [];
 
@@ -60,7 +53,7 @@ function setActiveTool(tool, activeButton) {
 }
 
 function setBrushSize(size, activeButton) {
-    brush.size = size;
+    brushSize = size;
 
     brushSizeButtons.forEach((button) => {
         const isActive = button === activeButton;
@@ -69,13 +62,39 @@ function setBrushSize(size, activeButton) {
     });
 }
 
+function setPalette(palette) {
+    colors = palette;
+    colorPickerContainer.innerHTML = "";
+    colorButtons.length = 0;
+
+    Object.entries(colors).forEach(([hex, color]) => {
+        const button = document.createElement("button");
+        button.className = "color-button";
+        button.style.backgroundColor = hex;
+
+        button.addEventListener("click", () => {
+            setColor(hex, button);
+        });
+
+        colorPickerContainer.appendChild(button);
+        colorButtons.push(button);
+    });
+
+    const firstColor = Object.keys(colors)[0];
+
+    if (!firstColor) {
+        activeColor = null;
+        return;
+    }
+
+    setColor(firstColor, colorButtons[0]);
+}
+
 function setColor(colorIndex, activeButton) {
     activeColor = colorIndex;
 
     colorButtons.forEach((button) => {
-        const isActive = button === activeButton;
-
-        button.classList.toggle("active", isActive);
+        button.classList.toggle("active", button === activeButton);
     });
 }
 
@@ -104,7 +123,7 @@ function getPixelIndex(x, y) {
 
 function getActivePaintColor() {
     if (activeTool === "erase") {
-        return colors[0];
+        return eraserColor;
     }
 
     return colors[activeColor];
@@ -133,7 +152,7 @@ function paintPixel(x, y) {
 }
 
 function stampBrush(centerX, centerY) {
-    const radius = Math.floor(brush.size / 2);
+    const radius = Math.floor(brushSize / 2);
 
     for (let y = centerY - radius; y <= centerY + radius; y++) {
         for (let x = centerX - radius; x <= centerX + radius; x++) {
@@ -170,7 +189,7 @@ function fillArea(startX, startY) {
     ];
     const fillColor = colors[activeColor];
 
-    if (colorsMatch(startIndex, fillColor)) {
+    if (!fillColor || colorsMatch(startIndex, fillColor)) {
         return;
     }
 
@@ -267,17 +286,23 @@ brushSizeButtons.forEach((button) => {
     });
 });
 
-colorButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-        setColor(Number(button.dataset.color), button);
-    });
-});
-
 undoButton.addEventListener("click", () => {
     undo();
 });
 
 window.addEventListener("resize", resizeCanvasDisplay);
 
+
+let palette = {
+    "#2c302e": [44, 48, 46, 255],
+    "#474a48": [71, 74, 72, 255],
+    "#909590": [144, 149, 144, 255],
+    "#9AE19D": [154, 225, 157, 255],
+    "#537A5A": [83, 122, 90, 255],
+}
+
+setPalette(palette);
+setActiveTool("paint", toolButtons[0]);
+setBrushSize(1, brushSizeButtons[0]);
 clearCanvas();
 resizeCanvasDisplay();
