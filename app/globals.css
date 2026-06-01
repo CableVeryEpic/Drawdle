@@ -123,3 +123,87 @@ canvas {
   touch-action: none;
   cursor: crosshair;
 }
+
+.auth-panel {
+  width: min(100%, 22rem);
+  border: 1px solid black;
+  border-radius: 6px;
+  padding: 1rem;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 1rem;
+}
+
+.auth-tab {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid black;
+  background: white;
+  color: black;
+  cursor: pointer;
+}
+
+.auth-tab:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.auth-tab:last-child {
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.auth-tab.active {
+  background: black;
+  color: white;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.auth-field span,
+.auth-copy,
+.auth-message {
+  font-size: 0.9rem;
+}
+
+.auth-field input {
+  width: 100%;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid black;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.auth-submit {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid black;
+  border-radius: 4px;
+  background: black;
+  color: white;
+  cursor: pointer;
+}
+
+.auth-submit:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.auth-message {
+  margin: 0;
+}
+
+.auth-message.error {
+  color: #b00020;
+}
