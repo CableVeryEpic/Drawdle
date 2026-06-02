@@ -46,6 +46,38 @@ main {
   margin-top: 0.5rem;
 }
 
+.work-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.work-image {
+  width: min(80vw, 32rem);
+  height: auto;
+  border: 1px solid black;
+  image-rendering: pixelated;
+}
+
+.work-image-missing {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: min(80vw, 32rem);
+  aspect-ratio: 1;
+  border: 1px solid black;
+  background: #eeeeee;
+}
+
+.work-meta {
+  text-align: center;
+}
+
+.work-meta p {
+  margin: 0.25rem 0;
+}
+
 .drawing-area {
   display: flex;
   align-items: flex-start;
