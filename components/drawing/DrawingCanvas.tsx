@@ -16,10 +16,10 @@ import type { BrushSize, Palette, Point, Rgba, Tool } from "./types";
 import { useLatestRef } from "./useLatestRef";
 
 type DrawingCanvasProps = {
+  height: number;
   palette?: Palette;
   userEmail?: string;
-  width?: number;
-  height?: number;
+  width: number;
 };
 
 type DrawingSettings = {
@@ -105,7 +105,7 @@ export function DrawingCanvas({
     return () => {
       window.removeEventListener("resize", resizeCanvasDisplay);
     };
-  }, []);
+  }, [height, width]);
 
   function resizeCanvasDisplay() {
     const canvas = canvasRef.current;

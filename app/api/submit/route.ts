@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { areCanvasDimensions } from "../../../components/drawing/dimensions";
 import {
   getEncodedPaletteHexes,
   isPalette,
@@ -7,7 +8,6 @@ import type { PixelDataRle } from "../../../components/drawing/types";
 import { getPromptDate } from "../../../utils/daily";
 import { createClient } from "../../../utils/supabase/server";
 
-const CANVAS_SIZE = 64;
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_TITLE_LENGTH = 80;
 const WORKS_BUCKET = "works";
@@ -32,7 +32,11 @@ function encodedPalettesMatch(
   );
 }
 
-function validatePixelData(value: unknown): value is PixelDataRle {
+function validatePixelData(
+  value: unknown,
+  expectedWidth: number,
+  expectedHeight: number,
+): value is PixelDataRle {
   if (!value || typeof value !== "object") {
     return false;
   }
@@ -41,8 +45,8 @@ function validatePixelData(value: unknown): value is PixelDataRle {
 
   if (
     pixelData.version !== 1 ||
-    pixelData.width !== CANVAS_SIZE ||
-    pixelData.height !== CANVAS_SIZE ||
+    pixelData.width !== expectedWidth ||
+    pixelData.height !== expectedHeight ||
     !Array.isArray(pixelData.palette) ||
     !Array.isArray(pixelData.runs) ||
     pixelData.palette.length === 0 ||
@@ -122,10 +126,6 @@ export async function POST(request: NextRequest) {
     return jsonError("Pixel data must be valid JSON.", 400);
   }
 
-  if (!validatePixelData(pixelData)) {
-    return jsonError("Pixel data is invalid.", 400);
-  }
-
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("id")
@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
 
   const { data: daily, error: dailyError } = await supabase
     .from("daily")
-    .select("id, palette")
+    .select("id, palette, width, height")
     .eq("prompt_date", getPromptDate())
     .maybeSingle();
 
@@ -152,6 +152,14 @@ export async function POST(request: NextRequest) {
 
   if (!daily) {
     return jsonError("No daily prompt is available for today.", 404);
+  }
+
+  if (!areCanvasDimensions(daily.width, daily.height)) {
+    return jsonError("Today's canvas dimensions are invalid.", 500);
+  }
+
+  if (!validatePixelData(pixelData, daily.width, daily.height)) {
+    return jsonError("Pixel data is invalid.", 400);
   }
 
   if (!isPalette(daily.palette)) {

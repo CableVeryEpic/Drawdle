@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { DrawingCanvas } from "../components/drawing/DrawingCanvas";
+import { areCanvasDimensions } from "../components/drawing/dimensions";
 import { isPalette } from "../components/drawing/palettes";
 import { getPromptDate } from "../utils/daily";
 import { createClient } from "../utils/supabase/server";
@@ -39,12 +40,20 @@ export default async function Home() {
         <h1>DRAWDLE</h1>
       </header>
       <main>
-        {daily && !error && isPalette(daily.palette) ? (
+        {daily &&
+        !error &&
+        isPalette(daily.palette) &&
+        areCanvasDimensions(daily.width, daily.height) ? (
           <>
             <section className="daily-prompt">
               <p>{daily.prompt_text}</p>
             </section>
-            <DrawingCanvas palette={daily.palette} userEmail={user?.email} width={daily.width} height={daily.height} />
+            <DrawingCanvas
+              height={daily.height}
+              palette={daily.palette}
+              userEmail={user?.email}
+              width={daily.width}
+            />
           </>
         ) : (
           <section className="daily-empty">
