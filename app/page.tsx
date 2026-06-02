@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { DrawingCanvas } from "../components/drawing/DrawingCanvas";
 import { isPalette } from "../components/drawing/palettes";
 import { getPromptDate } from "../utils/daily";
@@ -10,11 +11,29 @@ export default async function Home() {
   const promptDate = getPromptDate();
   const { data: daily, error } = await supabase
     .from("daily")
-    .select("prompt_text, palette")
+    .select("id, prompt_text, palette")
     .eq("prompt_date", promptDate)
     .maybeSingle();
 
-  console.log("Daily data:", daily, "Error:", error);
+  if (daily && !error) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user) {
+      const { data: existingWork } = await supabase
+        .from("works")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("prompt_id", daily.id)
+        .maybeSingle();
+
+      if (existingWork) {
+        redirect(`/work/${existingWork.id}`);
+      }
+    }
+  }
+
   return (
     <>
       <header>
