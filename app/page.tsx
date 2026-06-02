@@ -11,7 +11,7 @@ export default async function Home() {
   const promptDate = getPromptDate();
   const { data: daily, error } = await supabase
     .from("daily")
-    .select("id, prompt_text, palette")
+    .select("id, prompt_text, palette, width, height")
     .eq("prompt_date", promptDate)
     .maybeSingle();
   const {
@@ -44,7 +44,7 @@ export default async function Home() {
             <section className="daily-prompt">
               <p>{daily.prompt_text}</p>
             </section>
-            <DrawingCanvas palette={daily.palette} userEmail={user?.email} />
+            <DrawingCanvas palette={daily.palette} userEmail={user?.email} width={daily.width} height={daily.height} />
           </>
         ) : (
           <section className="daily-empty">

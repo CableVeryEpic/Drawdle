@@ -18,6 +18,8 @@ import { useLatestRef } from "./useLatestRef";
 type DrawingCanvasProps = {
   palette?: Palette;
   userEmail?: string;
+  width?: number;
+  height?: number;
 };
 
 type DrawingSettings = {
@@ -28,7 +30,6 @@ type DrawingSettings = {
 
 type ActivePanel = "canvas" | "title" | "auth";
 
-const CANVAS_SIZE = 64;
 const EXPORT_SCALE = 16;
 const HISTORY_LIMIT = 10;
 const ERASER_COLOR: Rgba = [255, 255, 255, 255];
@@ -38,6 +39,8 @@ const brushSizes: BrushSize[] = [1, 3, 5];
 export function DrawingCanvas({
   palette = DEFAULT_PALETTE,
   userEmail,
+  width,
+  height,
 }: DrawingCanvasProps) {
   const router = useRouter();
   const paletteEntries = useMemo(() => Object.entries(palette), [palette]);
@@ -422,14 +425,14 @@ export function DrawingCanvas({
         ) : null}
         <canvas
           className={activePanel !== "canvas" ? "hidden-canvas" : undefined}
-          height={CANVAS_SIZE}
+          height={height}
           id="drawCanvas"
           onPointerCancel={handlePointerEnd}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}
           ref={canvasRef}
-          width={CANVAS_SIZE}
+          width={width}
         />
       </div>
     </div>
