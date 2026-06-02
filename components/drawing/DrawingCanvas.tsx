@@ -45,9 +45,12 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
     colorHex: firstPaletteColor,
     brushSize: 1,
   });
+  const [isTitlePanelOpen, setIsTitlePanelOpen] = useState(false);
+  const [workTitle, setWorkTitle] = useState("");
 
   const paletteRef = useLatestRef(palette);
   const settingsRef = useLatestRef(settings);
+  const canSubmit = workTitle.trim().length > 0;
 
   useEffect(() => {
     if (settings.colorHex && palette[settings.colorHex]) {
@@ -191,6 +194,19 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
     putImageData();
   }
 
+  function toggleTitlePanel() {
+    setIsTitlePanelOpen((currentValue) => !currentValue);
+    handlePointerEnd();
+  }
+
+  function handleSubmitWork() {
+    if (!canSubmit) {
+      return;
+    }
+    const canvas = canvasRef.current;
+    
+  }
+
   function handlePointerDown(event: PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;
     const imageData = imageDataRef.current;
@@ -252,6 +268,23 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
   return (
     <div className="drawing-area">
       <div className="brush-controls">
+        <div className="submission-controls">
+          <button
+            className={`title-button${isTitlePanelOpen ? " active" : ""}`}
+            onClick={toggleTitlePanel}
+            type="button"
+          >
+            {isTitlePanelOpen ? "Canvas" : "Title"}
+          </button>
+          <button
+            className="submit-button"
+            disabled={!canSubmit}
+            onClick={handleSubmitWork}
+            type="button"
+          >
+            Submit
+          </button>
+        </div>
         <div className="tool-toggle">
           {tools.map((tool) => (
             <button
@@ -296,7 +329,23 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
         </button>
       </div>
       <div className="canvas-container" ref={canvasContainerRef}>
+        {isTitlePanelOpen ? (
+          <div className="title-panel">
+            <label className="title-field">
+              <span>Title</span>
+              <input
+                autoFocus
+                maxLength={80}
+                onChange={(event) => setWorkTitle(event.target.value)}
+                placeholder="Name your work"
+                type="text"
+                value={workTitle}
+              />
+            </label>
+          </div>
+        ) : null}
         <canvas
+          className={isTitlePanelOpen ? "hidden-canvas" : undefined}
           height={CANVAS_SIZE}
           id="drawCanvas"
           onPointerCancel={handlePointerEnd}
