@@ -7,6 +7,7 @@ import { createClient } from "../../utils/supabase/client";
 type AuthMode = "login" | "register";
 
 type AuthFormProps = {
+  onAuthSuccess?: (email: string) => void;
   userEmail?: string;
 };
 
@@ -16,7 +17,7 @@ function normalizeUsername(value: string) {
   return value.trim().toLowerCase();
 }
 
-export function AuthForm({ userEmail }: AuthFormProps) {
+export function AuthForm({ onAuthSuccess, userEmail }: AuthFormProps) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [mode, setMode] = useState<AuthMode>("login");
@@ -88,6 +89,11 @@ export function AuthForm({ userEmail }: AuthFormProps) {
 
     if (mode === "register" && !authResult.data.session) {
       setMessage("Check your email to confirm your account.");
+      return;
+    }
+
+    if (onAuthSuccess) {
+      onAuthSuccess(authResult.data.user?.email ?? email);
       return;
     }
 

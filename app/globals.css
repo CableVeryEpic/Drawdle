@@ -224,6 +224,11 @@ canvas {
   padding: 1rem;
 }
 
+.embedded-auth-panel {
+  width: min(100%, 22rem);
+  padding: 1rem;
+}
+
 .title-field {
   display: flex;
   flex-direction: column;

@@ -2,6 +2,7 @@
 
 import { PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AuthForm } from "../auth/AuthForm";
 import {
   cloneImageData,
   createBlankImageData,
@@ -16,6 +17,7 @@ import { useLatestRef } from "./useLatestRef";
 
 type DrawingCanvasProps = {
   palette?: Palette;
+  userEmail?: string;
 };
 
 type DrawingSettings = {
@@ -24,6 +26,8 @@ type DrawingSettings = {
   brushSize: BrushSize;
 };
 
+type ActivePanel = "canvas" | "title" | "auth";
+
 const CANVAS_SIZE = 64;
 const EXPORT_SCALE = 16;
 const HISTORY_LIMIT = 10;
@@ -31,7 +35,10 @@ const ERASER_COLOR: Rgba = [255, 255, 255, 255];
 const tools: Tool[] = ["paint", "fill", "erase"];
 const brushSizes: BrushSize[] = [1, 3, 5];
 
-export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps) {
+export function DrawingCanvas({
+  palette = DEFAULT_PALETTE,
+  userEmail,
+}: DrawingCanvasProps) {
   const router = useRouter();
   const paletteEntries = useMemo(() => Object.entries(palette), [palette]);
   const firstPaletteColor = paletteEntries[0]?.[0] ?? "";
@@ -49,14 +56,16 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
     colorHex: firstPaletteColor,
     brushSize: 1,
   });
-  const [isTitlePanelOpen, setIsTitlePanelOpen] = useState(false);
+  const [activePanel, setActivePanel] = useState<ActivePanel>("canvas");
   const [workTitle, setWorkTitle] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [isSubmittingWork, setIsSubmittingWork] = useState(false);
+  const [authenticatedEmail, setAuthenticatedEmail] = useState(userEmail ?? "");
 
   const paletteRef = useLatestRef(palette);
   const settingsRef = useLatestRef(settings);
   const canSubmit = workTitle.trim().length > 0 && !isSubmittingWork;
+  const isAuthenticated = authenticatedEmail.length > 0;
 
   useEffect(() => {
     if (settings.colorHex && palette[settings.colorHex]) {
@@ -201,12 +210,21 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
   }
 
   function toggleTitlePanel() {
-    setIsTitlePanelOpen((currentValue) => !currentValue);
+    setActivePanel((currentPanel) =>
+      currentPanel === "canvas" ? "title" : "canvas",
+    );
     handlePointerEnd();
   }
 
   async function handleSubmitWork() {
     if (!canSubmit) {
+      return;
+    }
+
+    if (!isAuthenticated) {
+      setSubmitError("");
+      setActivePanel("auth");
+      handlePointerEnd();
       return;
     }
 
@@ -315,11 +333,11 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
       <div className="brush-controls">
         <div className="submission-controls">
           <button
-            className={`title-button${isTitlePanelOpen ? " active" : ""}`}
+            className={`title-button${activePanel !== "canvas" ? " active" : ""}`}
             onClick={toggleTitlePanel}
             type="button"
           >
-            {isTitlePanelOpen ? "Canvas" : "Title"}
+            {activePanel === "canvas" ? "Title" : "Canvas"}
           </button>
           <button
             className="submit-button"
@@ -374,7 +392,7 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
         </button>
       </div>
       <div className="canvas-container" ref={canvasContainerRef}>
-        {isTitlePanelOpen ? (
+        {activePanel === "title" ? (
           <div className="title-panel">
             <label className="title-field">
               <span>Title</span>
@@ -392,8 +410,18 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
             </label>
           </div>
         ) : null}
+        {activePanel === "auth" ? (
+          <div className="embedded-auth-panel">
+            <AuthForm
+              onAuthSuccess={(email) => {
+                setAuthenticatedEmail(email);
+                setActivePanel("title");
+              }}
+            />
+          </div>
+        ) : null}
         <canvas
-          className={isTitlePanelOpen ? "hidden-canvas" : undefined}
+          className={activePanel !== "canvas" ? "hidden-canvas" : undefined}
           height={CANVAS_SIZE}
           id="drawCanvas"
           onPointerCancel={handlePointerEnd}

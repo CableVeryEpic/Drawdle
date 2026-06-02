@@ -14,12 +14,11 @@ export default async function Home() {
     .select("id, prompt_text, palette")
     .eq("prompt_date", promptDate)
     .maybeSingle();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (daily && !error) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
     if (user) {
       const { data: existingWork } = await supabase
         .from("works")
@@ -45,7 +44,7 @@ export default async function Home() {
             <section className="daily-prompt">
               <p>{daily.prompt_text}</p>
             </section>
-            <DrawingCanvas palette={daily.palette} />
+            <DrawingCanvas palette={daily.palette} userEmail={user?.email} />
           </>
         ) : (
           <section className="daily-empty">
