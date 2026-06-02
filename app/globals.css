@@ -176,6 +176,10 @@ canvas {
   font-size: 0.9rem;
 }
 
+.title-message.error {
+  color: #b00020;
+}
+
 .title-field input {
   width: 100%;
   padding: 0.65rem 0.75rem;

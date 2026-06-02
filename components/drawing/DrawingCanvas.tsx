@@ -1,6 +1,7 @@
 "use client";
 
 import { PointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   cloneImageData,
   createBlankImageData,
@@ -9,6 +10,7 @@ import {
   stampBrush,
 } from "./drawingEngine";
 import { DEFAULT_PALETTE } from "./palettes";
+import { createScaledPngBlob, encodeImageDataToRle } from "./pixelData";
 import type { BrushSize, Palette, Point, Rgba, Tool } from "./types";
 import { useLatestRef } from "./useLatestRef";
 
@@ -23,12 +25,14 @@ type DrawingSettings = {
 };
 
 const CANVAS_SIZE = 64;
+const EXPORT_SCALE = 16;
 const HISTORY_LIMIT = 10;
 const ERASER_COLOR: Rgba = [255, 255, 255, 255];
 const tools: Tool[] = ["paint", "fill", "erase"];
 const brushSizes: BrushSize[] = [1, 3, 5];
 
 export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps) {
+  const router = useRouter();
   const paletteEntries = useMemo(() => Object.entries(palette), [palette]);
   const firstPaletteColor = paletteEntries[0]?.[0] ?? "";
 
@@ -47,10 +51,12 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
   });
   const [isTitlePanelOpen, setIsTitlePanelOpen] = useState(false);
   const [workTitle, setWorkTitle] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [isSubmittingWork, setIsSubmittingWork] = useState(false);
 
   const paletteRef = useLatestRef(palette);
   const settingsRef = useLatestRef(settings);
-  const canSubmit = workTitle.trim().length > 0;
+  const canSubmit = workTitle.trim().length > 0 && !isSubmittingWork;
 
   useEffect(() => {
     if (settings.colorHex && palette[settings.colorHex]) {
@@ -199,12 +205,51 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
     handlePointerEnd();
   }
 
-  function handleSubmitWork() {
+  async function handleSubmitWork() {
     if (!canSubmit) {
       return;
     }
+
     const canvas = canvasRef.current;
-    
+    const imageData = imageDataRef.current;
+
+    if (!canvas || !imageData) {
+      return;
+    }
+
+    setSubmitError("");
+    setIsSubmittingWork(true);
+
+    try {
+      const pixelData = encodeImageDataToRle(imageData, paletteRef.current);
+      const image = await createScaledPngBlob(canvas, EXPORT_SCALE);
+      const formData = new FormData();
+
+      formData.append("title", workTitle.trim());
+      formData.append("pixelData", JSON.stringify(pixelData));
+      formData.append("image", image, "work.png");
+
+      const response = await fetch("/api/submit", {
+        method: "POST",
+        body: formData,
+      });
+      const responseBody = (await response.json()) as {
+        error?: string;
+        workId?: string;
+      };
+
+      if (!response.ok || !responseBody.workId) {
+        setSubmitError(responseBody.error ?? "Could not submit work.");
+        return;
+      }
+
+      router.push(`/work/${responseBody.workId}`);
+      router.refresh();
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Could not submit work.");
+    } finally {
+      setIsSubmittingWork(false);
+    }
   }
 
   function handlePointerDown(event: PointerEvent<HTMLCanvasElement>) {
@@ -282,7 +327,7 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
             onClick={handleSubmitWork}
             type="button"
           >
-            Submit
+            {isSubmittingWork ? "Submitting" : "Submit"}
           </button>
         </div>
         <div className="tool-toggle">
@@ -341,6 +386,9 @@ export function DrawingCanvas({ palette = DEFAULT_PALETTE }: DrawingCanvasProps)
                 type="text"
                 value={workTitle}
               />
+              {submitError ? (
+                <span className="title-message error">{submitError}</span>
+              ) : null}
             </label>
           </div>
         ) : null}
