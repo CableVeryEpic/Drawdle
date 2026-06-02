@@ -19,6 +19,33 @@ main {
   gap: 1rem;
 }
 
+.daily-prompt {
+  text-align: center;
+}
+
+.daily-prompt p {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.daily-empty {
+  width: min(100%, 26rem);
+  border: 1px solid black;
+  border-radius: 6px;
+  padding: 1rem;
+  text-align: center;
+}
+
+.daily-empty h2,
+.daily-empty p {
+  margin: 0;
+}
+
+.daily-empty p {
+  margin-top: 0.5rem;
+}
+
 .drawing-area {
   display: flex;
   align-items: flex-start;

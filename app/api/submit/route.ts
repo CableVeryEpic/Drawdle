@@ -1,9 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  getEncodedPaletteHexes,
+  isPalette,
+} from "../../../components/drawing/palettes";
 import type { PixelDataRle } from "../../../components/drawing/types";
+import { getPromptDate } from "../../../utils/daily";
 import { createClient } from "../../../utils/supabase/server";
 
 const CANVAS_SIZE = 64;
-const DAILY_TIME_ZONE = "Australia/Sydney";
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_TITLE_LENGTH = 80;
 const WORKS_BUCKET = "works";
@@ -12,24 +16,20 @@ function jsonError(error: string, status: number) {
   return NextResponse.json({ error }, { status });
 }
 
-function getPromptDate() {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: DAILY_TIME_ZONE,
-    year: "numeric",
-  }).formatToParts(new Date());
-  const dateParts = Object.fromEntries(
-    parts
-      .filter((part) => part.type !== "literal")
-      .map((part) => [part.type, part.value]),
-  );
-
-  return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
-}
-
 function isHexColor(value: unknown) {
   return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+}
+
+function encodedPalettesMatch(
+  submittedPalette: string[],
+  expectedPalette: string[],
+) {
+  return (
+    submittedPalette.length === expectedPalette.length &&
+    submittedPalette.every(
+      (hex, index) => hex.toLowerCase() === expectedPalette[index],
+    )
+  );
 }
 
 function validatePixelData(value: unknown): value is PixelDataRle {
@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
 
   const { data: daily, error: dailyError } = await supabase
     .from("daily")
-    .select("id")
+    .select("id, palette")
     .eq("prompt_date", getPromptDate())
     .maybeSingle();
 
@@ -152,6 +152,14 @@ export async function POST(request: NextRequest) {
 
   if (!daily) {
     return jsonError("No daily prompt is available for today.", 404);
+  }
+
+  if (!isPalette(daily.palette)) {
+    return jsonError("Today's palette is invalid.", 500);
+  }
+
+  if (!encodedPalettesMatch(pixelData.palette, getEncodedPaletteHexes(daily.palette))) {
+    return jsonError("Pixel data does not match today's palette.", 400);
   }
 
   const { data: existingWork, error: existingWorkError } = await supabase

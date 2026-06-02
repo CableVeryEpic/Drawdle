@@ -1,11 +1,5 @@
+import { BACKGROUND_RGBA, getEncodedPaletteHexes } from "./palettes";
 import type { Palette, PixelDataRle, Rgba } from "./types";
-
-const BACKGROUND_HEX = "#ffffff";
-const BACKGROUND_RGBA: Rgba = [255, 255, 255, 255];
-
-function normalizeHex(hex: string) {
-  return hex.toLowerCase();
-}
 
 function rgbaKey(color: Rgba) {
   return color.join(",");
@@ -24,10 +18,7 @@ export function encodeImageDataToRle(
   imageData: ImageData,
   palette: Palette,
 ): PixelDataRle {
-  const encodedPalette = [
-    BACKGROUND_HEX,
-    ...Object.keys(palette).map((hex) => normalizeHex(hex)),
-  ];
+  const encodedPalette = getEncodedPaletteHexes(palette);
   const colorIndexes = new Map<string, number>([
     [rgbaKey(BACKGROUND_RGBA), 0],
   ]);

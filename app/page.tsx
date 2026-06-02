@@ -1,22 +1,39 @@
 import { DrawingCanvas } from "../components/drawing/DrawingCanvas";
-import type { Palette } from "../components/drawing/types";
+import { isPalette } from "../components/drawing/palettes";
+import { getPromptDate } from "../utils/daily";
+import { createClient } from "../utils/supabase/server";
 
-const dailyPalette: Palette = {
-  "#2c302e": [44, 48, 46, 255],
-  "#474a48": [71, 74, 72, 255],
-  "#909590": [144, 149, 144, 255],
-  "#9AE19D": [154, 225, 157, 255],
-  "#537A5A": [83, 122, 90, 255],
-};
+export const dynamic = "force-dynamic";
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient();
+  const promptDate = getPromptDate();
+  const { data: daily, error } = await supabase
+    .from("daily")
+    .select("prompt_text, palette")
+    .eq("prompt_date", promptDate)
+    .maybeSingle();
+
+  console.log("Daily data:", daily, "Error:", error);
   return (
     <>
       <header>
         <h1>DRAWDLE</h1>
       </header>
       <main>
-        <DrawingCanvas palette={dailyPalette} />
+        {daily && !error && isPalette(daily.palette) ? (
+          <>
+            <section className="daily-prompt">
+              <p>{daily.prompt_text}</p>
+            </section>
+            <DrawingCanvas palette={daily.palette} />
+          </>
+        ) : (
+          <section className="daily-empty">
+            <h2>No prompt available</h2>
+            <p>There is no Drawdle prompt for {promptDate} yet.</p>
+          </section>
+        )}
       </main>
     </>
   );
