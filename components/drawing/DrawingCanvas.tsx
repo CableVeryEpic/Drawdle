@@ -20,6 +20,7 @@ type DrawingCanvasProps = {
   palette?: Palette;
   userEmail?: string;
   width: number;
+  wordPool: string[];
 };
 
 type DrawingSettings = {
@@ -32,6 +33,7 @@ type ActivePanel = "canvas" | "title" | "auth";
 
 const EXPORT_SCALE = 16;
 const HISTORY_LIMIT = 10;
+const MAX_TITLE_WORDS = 10;
 const ERASER_COLOR: Rgba = [255, 255, 255, 255];
 const tools: Tool[] = ["paint", "fill", "erase"];
 const brushSizes: BrushSize[] = [1, 3, 5];
@@ -41,6 +43,7 @@ export function DrawingCanvas({
   userEmail,
   width,
   height,
+  wordPool,
 }: DrawingCanvasProps) {
   const router = useRouter();
   const paletteEntries = useMemo(() => Object.entries(palette), [palette]);
@@ -60,13 +63,15 @@ export function DrawingCanvas({
     brushSize: 1,
   });
   const [activePanel, setActivePanel] = useState<ActivePanel>("canvas");
-  const [workTitle, setWorkTitle] = useState("");
+  const [titleWords, setTitleWords] = useState<string[]>([]);
   const [submitError, setSubmitError] = useState("");
   const [isSubmittingWork, setIsSubmittingWork] = useState(false);
   const [authenticatedEmail, setAuthenticatedEmail] = useState(userEmail ?? "");
 
   const paletteRef = useLatestRef(palette);
   const settingsRef = useLatestRef(settings);
+  const selectedTitleWords = useMemo(() => new Set(titleWords), [titleWords]);
+  const workTitle = titleWords.join(" ");
   const canSubmit = workTitle.trim().length > 0 && !isSubmittingWork;
   const isAuthenticated = authenticatedEmail.length > 0;
 
@@ -217,6 +222,25 @@ export function DrawingCanvas({
       currentPanel === "canvas" ? "title" : "canvas",
     );
     handlePointerEnd();
+  }
+
+  function addTitleWord(word: string) {
+    setTitleWords((currentWords) => {
+      if (
+        currentWords.length >= MAX_TITLE_WORDS ||
+        currentWords.includes(word)
+      ) {
+        return currentWords;
+      }
+
+      return [...currentWords, word];
+    });
+  }
+
+  function removeTitleWord(word: string) {
+    setTitleWords((currentWords) =>
+      currentWords.filter((titleWord) => titleWord !== word),
+    );
   }
 
   async function handleSubmitWork() {
@@ -397,20 +421,45 @@ export function DrawingCanvas({
       <div className="canvas-container" ref={canvasContainerRef}>
         {activePanel === "title" ? (
           <div className="title-panel">
-            <label className="title-field">
-              <span>Title</span>
-              <input
-                autoFocus
-                maxLength={80}
-                onChange={(event) => setWorkTitle(event.target.value)}
-                placeholder="Name your work"
-                type="text"
-                value={workTitle}
-              />
-              {submitError ? (
+            <h2>Title your work</h2>
+            <div className="title-input-result">
+              {titleWords.length > 0 ? (
+                titleWords.map((word) => (
+                  <button
+                    className="selected-word-button"
+                    key={word}
+                    onClick={() => removeTitleWord(word)}
+                    type="button"
+                  >
+                    {word}
+                  </button>
+                ))
+              ) : (
+                <p>No title selected</p>
+              )}
+            </div>
+            <p className="title-word-count">
+              {titleWords.length}/{MAX_TITLE_WORDS}
+            </p>
+            {submitError ? (
                 <span className="title-message error">{submitError}</span>
               ) : null}
-            </label>
+            <div className="word-pool">
+              {wordPool.map((word) => (
+                <button
+                  className="word-button"
+                  disabled={
+                    selectedTitleWords.has(word) ||
+                    titleWords.length >= MAX_TITLE_WORDS
+                  }
+                  key={word}
+                  onClick={() => addTitleWord(word)}
+                  type="button"
+                >
+                  {word}
+                </button>
+              ))}
+            </div>
           </div>
         ) : null}
         {activePanel === "auth" ? (

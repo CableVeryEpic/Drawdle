@@ -173,7 +173,9 @@ main {
   border: 1px solid black;
 }
 
-.undo-button {
+.undo-button,
+.word-button,
+.selected-word-button {
   padding: 0.45rem 0.6rem;
   border: 1px solid black;
   background: white;
@@ -182,16 +184,22 @@ main {
   border-radius: 4px;
 }
 
-.undo-button:hover {
+.undo-button:hover,
+.word-button:hover,
+.selected-word-button:hover {
   background: #f0f0f0;
 }
 
-.undo-button:active {
+.undo-button:active,
+.word-button:active,
+.selected-word-button:active {
   background: black;
   color: white;
 }
 
-.undo-button:disabled {
+.undo-button:disabled,
+.word-button:disabled,
+.selected-word-button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -220,36 +228,59 @@ canvas {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: min(100%, 22rem);
-  padding: 1rem;
-}
-
-.embedded-auth-panel {
-  width: min(100%, 22rem);
-  padding: 1rem;
-}
-
-.title-field {
-  display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  width: 100%;
+  gap: 1rem;
+  width: min(100%, 22rem);
+  padding: 1rem;
 }
 
-.title-field span {
-  font-size: 0.9rem;
+.title-input-result {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem;
+  border: 1px solid black;
+  border-radius: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+  align-items: center;
+  background: white;
+}
+
+.title-input-result p {
+  margin: 0;
+}
+
+.selected-word-button {
+  background: black;
+  color: white;
+}
+
+.selected-word-button:hover {
+  background: white;
+  color: black;
+}
+
+.title-word-count {
+  margin: -0.5rem 0 0;
+  font-size: 0.85rem;
+}
+
+.word-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
 }
 
 .title-message.error {
   color: #b00020;
 }
 
-.title-field input {
-  width: 100%;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid black;
-  border-radius: 4px;
-  font: inherit;
+.embedded-auth-panel {
+  width: min(100%, 22rem);
+  padding: 1rem;
 }
 
 .auth-panel {
