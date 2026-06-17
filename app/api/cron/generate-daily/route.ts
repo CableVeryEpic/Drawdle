@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "../../../../utils/supabase/admin";
 import { getNextPromptDateOffset } from "../../../../utils/daily";
+import { generateDaily } from "../../../../utils/generateDaily";
 
 function isAuthorized(request: NextRequest) {
     const secret = request.nextUrl.searchParams.get("secret");
@@ -38,10 +39,31 @@ export async function GET(request: NextRequest) {
         });
     }
 
+    const generatedDaily = generateDaily(targetDate);
+    const { data: insertedDaily, error: insertError } = await supabase
+        .from("daily")
+        .insert({
+            prompt_date: generatedDaily.promptDate,
+            prompt_text: generatedDaily.promptText,
+            palette: generatedDaily.palette,
+            word_pool: generatedDaily.wordPool,
+            width: generatedDaily.width,
+            height: generatedDaily.height
+        })
+        .select("id, prompt_date")
+        .single();
+
+    if (insertError) {
+        return NextResponse.json(
+            { error: insertError.message },
+            { status: 500 }
+        );
+    }
+
     return NextResponse.json({ 
         ok: true,
-        status: "missing_daily_row",
-        promptDate: targetDate,
-        message: "Daily row does not exist yet. TODO: Generation"
+        status: "created",
+        promptDate: insertedDaily.prompt_date,
+        dailyId: insertedDaily.id
     });
 }
