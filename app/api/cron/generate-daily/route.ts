@@ -3,14 +3,15 @@ import { createAdminClient } from "../../../../utils/supabase/admin";
 import { getNextPromptDateOffset } from "../../../../utils/daily";
 import { generateDaily } from "../../../../utils/generateDaily";
 
-function isAuthorized(request: NextRequest) {
-    const secret = request.nextUrl.searchParams.get("secret");
-
-    return secret === process.env.CRON_SECRET;
-}
-
 export async function GET(request: NextRequest) {
-    if (!isAuthorized(request)) {
+    const authHeader = request.headers.get("Authorization");
+    const cronSecret = process.env.CRON_SECRET;
+
+    if (!cronSecret) {
+        return NextResponse.json({ error: "Server configuration error: Missing CRON_SECRET" }, { status: 500 });
+    }
+
+    if (authHeader !== `Bearer ${cronSecret}`) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
