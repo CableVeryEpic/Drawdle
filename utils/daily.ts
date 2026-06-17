@@ -15,3 +15,10 @@ export function getPromptDate(date = new Date()) {
 
   return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
 }
+
+export function getNextPromptDateOffset(dayOffset: number) {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + dayOffset);
+
+  return getPromptDate(date);
+}
