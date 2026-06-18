@@ -366,3 +366,34 @@ canvas {
 .auth-message.error {
   color: #b00020;
 }
+
+.leaderboard-list {
+  width: min(100%, 42rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leaderboard-item {
+  border: 1px solid black;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.leaderboard-link {
+  display: grid;
+  grid-template-columns: 3rem 6rem 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem;
+  color: black;
+  text-decoration: none;
+}
+
+.leaderboard-image {
+  width: 6rem;
+  height: 6rem;
+  border: 1px solid black;
+  object-fit: contain;
+  image-rendering: pixelated;
+}

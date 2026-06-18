@@ -40,7 +40,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
   const imageUrl = getWorkImagePublicUrl(supabase, work.image_path);
   const profile = Array.isArray(work.profiles) ? work.profiles[0] : work.profiles;
   const daily = Array.isArray(work.daily) ? work.daily[0] : work.daily;
-  const displayName = profile?.display_name || profile?.username || "Unknown artist";
+  const displayName = profile?.display_name || profile?.username || "Unknown Artist";
 
   return (
     <>
