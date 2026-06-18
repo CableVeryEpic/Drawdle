@@ -375,6 +375,9 @@ canvas {
 }
 
 .leaderboard-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: stretch;
   border: 1px solid black;
   border-radius: 6px;
   overflow: hidden;
@@ -390,10 +393,45 @@ canvas {
   text-decoration: none;
 }
 
+.upvote-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  border-left: 1px solid black;
+  background: #eeeeee;
+}
+
 .leaderboard-image {
   width: 6rem;
   height: 6rem;
   border: 1px solid black;
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+.upvote-button {
+  min-width: 5.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid black;
+  border-radius: 4px;
+  background: white;
+  color: black;
+  cursor: pointer;
+}
+
+.upvote-button.active {
+  background: black;
+  color: white;
+}
+
+.upvote-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.upvote-error {
+  margin: 0.25rem 0 0;
+  color: #b00020;
+  font-size: 0.85rem;
 }
